@@ -6,3 +6,23 @@
 button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
 button.secondary:active { background: #f6e6df; }
 img[hidden] { display: none; }
+
+[hidden] { display: none !important; }
+select { max-width: 320px; }
+details { margin: 9px 0; min-width: 0; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 700; overflow-wrap: anywhere; }
+#account { padding: 8px 18px; }
+#account button { margin-top: 0; }
+#characterBuilder { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+#characterEmpty { margin: 0 0 8px; }
+#parts details { margin: 0; padding: 3px 0; border-bottom: 1px solid var(--line); }
+#parts input { margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 8px; }
+.chips button { margin-top: 0; max-width: 100%; min-height: 42px; padding: 6px 12px; overflow-wrap: anywhere; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+.character-card { text-align: left; }
+.character-card span { display: block; font-size: .9em; font-weight: 400; }
+#characterEditor { margin: 12px 0 0; min-inline-size: 0; padding: 8px 12px 12px; border: 1px solid var(--line); border-radius: 9px; }
+#characterEditor legend { font-weight: 700; }
+#tagNote:empty, #accountNote:empty, #characterNote:empty, #connectNote:empty { display: none; }
+#jobForm h2:not(:first-child) { margin-top: 14px; }

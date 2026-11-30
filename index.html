@@ -1,11 +1,60 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="site-type" content="list-tool"><title>Comfy Mobile</title><link rel="stylesheet" href="style.css?v=20261110m">
+<meta name="site-type" content="list-tool"><title>Comfy Mobile</title><link rel="stylesheet" href="style.css?v=20261130-faceid">
 </head><body><main>
-<header><p class="eyebrow">自宅PCのComfyUI</p><h1>画像を作る</h1><p id="connection">接続先と合言葉を入れる</p></header>
-<section class="card" id="connectionCard"><h2>接続</h2><label>Worker URL(PCとつなぐ受付の住所)<input id="workerUrl" type="url" inputmode="url" placeholder="https://...workers.dev"></label><label>合言葉<input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button id="connect" type="button">接続する</button><p id="connectNote" class="note" role="alert"></p></section>
-<form id="jobForm" class="card" hidden><h2>生成設定</h2><label>モデル<select id="checkpoint" required></select></label><div class="row"><label>LoRA 1(画風やキャラを足す追加学習)<select id="lora1"></select></label><label>強さ(LoRAの効き具合)<select id="strength1"><option>0.6</option><option selected>0.8</option><option>1.0</option><option>1.2</option></select></label></div><div class="row"><label>LoRA 2(2つ目の追加学習)<select id="lora2"></select></label><label>強さ(LoRAの効き具合)<select id="strength2"><option>0.6</option><option selected>0.8</option><option>1.0</option><option>1.2</option></select></label></div>
-<label>ポジティブ(描いてほしいもの)<textarea id="positive" required rows="5" maxlength="6000"></textarea></label><label>ネガティブ(描いてほしくないもの)<textarea id="negative" rows="3" maxlength="6000"></textarea></label><div class="row"><label>サイズ<select id="size"><option>832x1216</option><option selected>1024x1024</option><option>1216x832</option><option>768x1344</option></select></label><label>枚数<select id="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><div class="row"><label>Steps(描き込む回数・多いほど細かく遅い)<select id="steps"><option>20</option><option selected>28</option><option>35</option><option>45</option></select></label><label>CFG(指示への従い方・高いほど言葉どおり)<select id="cfg"><option>5</option><option selected>7</option><option>8</option><option>10</option></select></label></div><div class="row"><label>Sampler(描き方の手順)<select id="sampler"><option>euler</option><option selected>dpmpp_2m</option><option>euler_ancestral</option></select></label><label>Scheduler(描き込みの配分)<select id="scheduler"><option selected>normal</option><option>karras</option><option>exponential</option></select></label></div><label>Seed(絵の元になる乱数・同じ数なら同じ絵・空欄でランダム)<input id="seed" type="number" inputmode="numeric" step="1"></label><button type="submit">生成する</button></form>
+<header><p class="eyebrow">自宅PCのComfyUI</p><h1>画像を作る</h1><p id="connection">顔認証または合言葉でログインできます</p></header>
+<section class="card" id="connectionCard">
+  <h2>ログイン</h2>
+  <button id="faceLogin" type="button">顔認証で入る</button>
+  <details id="passLogin">
+    <summary>合言葉で入る</summary>
+    <label>合言葉<input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <button id="connect" type="button">接続する</button>
+  </details>
+  <details id="workerSettings">
+    <summary>接続先の設定</summary>
+    <label>Worker URL<input id="workerUrl" type="url" inputmode="url" placeholder="https://...workers.dev"></label>
+  </details>
+  <p id="connectNote" class="note" role="alert"></p>
+</section>
+<section class="card" id="account" hidden>
+  <div class="actions">
+    <button id="registerFace" class="secondary" type="button" hidden>この端末を顔認証で登録</button>
+    <button id="logout" class="secondary" type="button">ログアウト</button>
+  </div>
+  <p id="accountNote" class="note" role="status"></p>
+</section>
+<form id="jobForm" class="card" hidden><section id="characterBuilder" aria-labelledby="characterHeading">
+  <h2 id="characterHeading">キャラ</h2>
+  <p id="characterEmpty">保存したキャラはありません。「その他」から組み合わせを作れます。</p>
+  <div id="characterCards" class="chips"></div>
+  <button id="characterMore" class="secondary" type="button" hidden>続きのキャラを表示</button>
+  <div id="parts" hidden></div>
+  <div class="actions">
+    <button id="saveCharacter" class="secondary" type="button">キャラとして保存</button>
+    <button id="editCharacter" class="secondary" type="button" hidden>選んだキャラを編集</button>
+    <button id="undoCharacter" class="secondary" type="button" hidden>削除を元に戻す</button>
+  </div>
+  <fieldset id="characterEditor" hidden>
+    <legend>キャラの詳細</legend>
+    <label>名前<input id="characterName" maxlength="60"></label>
+    <label>短い説明<input id="characterDescription" maxlength="180"></label>
+    <label>タグ<textarea id="characterTags" rows="3" maxlength="6000"></textarea></label>
+    <div class="actions">
+      <button id="commitCharacter" type="button">保存する</button>
+      <button id="closeCharacter" class="secondary" type="button">閉じる</button>
+      <button id="deleteCharacter" class="secondary" type="button" hidden>削除する</button>
+    </div>
+  </fieldset>
+  <p id="characterNote" class="note" role="status"></p>
+  <label>描きたい内容を日本語で入力<textarea id="tagText" rows="2" maxlength="2000"></textarea></label>
+  <button id="tagify" class="secondary" type="button">プロンプト化する</button>
+  <p id="tagNote" class="note" role="status"></p>
+</section>
+<label>正のプロンプト(描いてほしいもの)<textarea id="positive" required rows="5" maxlength="6000"></textarea></label>
+<label>ネガティブ(描いてほしくないもの)<textarea id="negative" rows="3" maxlength="6000"></textarea></label>
+<h2>生成設定</h2><label>モデル<select id="checkpoint" required></select></label><div class="row"><label>LoRA 1(画風やキャラを足す追加学習)<select id="lora1"></select></label><label>強さ(LoRAの効き具合)<select id="strength1"><option>0.6</option><option selected>0.8</option><option>1.0</option><option>1.2</option></select></label></div><div class="row"><label>LoRA 2(2つ目の追加学習)<select id="lora2"></select></label><label>強さ(LoRAの効き具合)<select id="strength2"><option>0.6</option><option selected>0.8</option><option>1.0</option><option>1.2</option></select></label></div>
+<div class="row"><label>サイズ<select id="size"><option>832x1216</option><option selected>1024x1024</option><option>1216x832</option><option>768x1344</option></select></label><label>枚数<select id="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><div class="row"><label>Steps(描き込む回数・多いほど細かく遅い)<select id="steps"><option>20</option><option selected>28</option><option>35</option><option>45</option></select></label><label>CFG(指示への従い方・高いほど言葉どおり)<select id="cfg"><option>5</option><option selected>7</option><option>8</option><option>10</option></select></label></div><div class="row"><label>Sampler(描き方の手順)<select id="sampler"><option>euler</option><option selected>dpmpp_2m</option><option>euler_ancestral</option></select></label><label>Scheduler(描き込みの配分)<select id="scheduler"><option selected>normal</option><option>karras</option><option>exponential</option></select></label></div><label>Seed(絵の元になる乱数・同じ数なら同じ絵・空欄でランダム)<input id="seed" type="number" inputmode="numeric" step="1"></label><button type="submit">生成する</button></form>
 <section class="card" id="result" hidden><h2>結果</h2><p id="status" role="status"></p><img id="image" alt="生成結果" hidden><div id="moreImages"></div><div class="actions"><button id="sendDiscord" type="button" hidden>Discordへ送る</button><button id="deleteImage" class="secondary" type="button" hidden>削除する</button></div></section>
-</main><script src="app.js?v=20261110m"></script></body></html>
+</main><script type="module" src="app.js?v=20261130-faceid"></script></body></html>
