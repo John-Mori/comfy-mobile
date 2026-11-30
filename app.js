@@ -71,6 +71,7 @@ function restore() {
     if (control instanceof HTMLSelectElement && !Array.from(control.options).some(option => option.value === value)) continue;
     control.value = value;
   }
+  if (!el("negative").value.trim()) el("negative").value = el("negative").defaultValue;
   builder.restore(data.builder);
 }
 
